@@ -1,0 +1,107 @@
+﻿@model Tp2.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Mon Profil";
+}
+
+<div class="container py-5">
+    <h2 class="mb-4 text-center">👤 Mon Profil</h2>
+
+    <!-- Messages de succès / erreur -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="row">
+        <!-- Section Profil -->
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    Informations personnelles
+                </div>
+                <div class="card-body">
+                    <form asp-action="UpdateProfile" method="post">
+                        <div class="mb-3">
+                            <label asp-for="UserName" class="form-label"></label>
+                            <input asp-for="UserName" class="form-control" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">💾 Mettre à jour</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Changement mot de passe -->
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    🔒 Changer le mot de passe
+                </div>
+                <div class="card-body">
+                    <form asp-action="ChangePassword" method="post">
+                        <div class="mb-3">
+                            <label asp-for="OldPassword" class="form-label"></label>
+                            <input asp-for="OldPassword" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="NewPassword" class="form-label"></label>
+                            <input asp-for="NewPassword" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Changer le mot de passe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Commandes -->
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-dark text-white">📦 Mes commandes</div>
+        <div class="card-body">
+            @if (Model.Orders == null || !Model.Orders.Any())
+            {
+                <p class="text-muted">Vous n’avez encore passé aucune commande.</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Montant</th>
+                            <th>Méthode de paiement</th>
+                            <th>Adresse</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.Orders)
+                        {
+                            <tr>
+                                <td>@order.OrderDate.ToString("dd/MM/yyyy")</td>
+                                <td>@order.TotalAmount.ToString("C")</td>
+                                <td>@order.PaymentMethod</td>
+                                <td>@order.Address</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

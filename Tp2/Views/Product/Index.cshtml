@@ -1,0 +1,584 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+@model IEnumerable<Tp2.Models.Product>
+
+@{
+    ViewData["Title"] = "Shop";
+    var user = await UserManager.GetUserAsync(User);
+    var isAdmin = user != null && await UserManager.IsInRoleAsync(user, "Admin");
+    var isManager = user != null && await UserManager.IsInRoleAsync(user, "Manager");
+    var canEdit = isAdmin || isManager;
+}
+
+<!-- Hero Section -->
+<!-- Hero Section -->
+<div class="hero">
+    <div class="container">
+        <div class="row justify-content-between align-items-center">
+            <div class="col-lg-6">
+                <div class="intro-excerpt">
+                    <h1>Nos Produits</h1>
+
+                    <!-- 🔍 Barre de recherche -->
+                    <form class="d-flex my-3" asp-controller="Product" asp-action="Search" method="get">
+                        <div class="input-group">
+                            <input class="form-control border-end-0" type="search"
+                                   placeholder="Rechercher produit ou catégorie..."
+                                   name="val" value="@Context.Request.Query["val"]"
+                                   aria-label="Rechercher">
+                            <button class="btn btn-outline-light border-start-0" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    @if (canEdit)
+                    {
+                        <a asp-action="Create" class="btn btn-primary btn-lg mt-3">+ Ajouter un produit</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Product Section -->
+<div class="untree_co-section product-section before-footer-section">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 🟦 Menu latéral Catégories -->
+            <div class="col-md-3 col-lg-2 bg-light p-3 border-end" id="sidebar">
+                <h5 class="fw-bold mb-3">Catégories</h5>
+                @await Html.PartialAsync("_CategoriesMenu", ViewData["Categories"])
+
+                <!-- 🔽 Filtre par prix -->
+                <hr />
+                <h6 class="fw-bold mt-3">Filtrer par prix</h6>
+                <form asp-action="Index" method="get" class="mt-2">
+                    <input type="hidden" name="categoryId" value="@ViewBag.CategoryId" />
+
+                    <div class="mb-2">
+                        <label for="minPrice" class="form-label">Prix min (TND)</label>
+                        <input type="number" step="0.01" min="0" name="minPrice" id="minPrice" value="@Context.Request.Query["minPrice"]" class="form-control form-control-sm" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="maxPrice" class="form-label">Prix max (TND)</label>
+                        <input type="number" step="0.01" min="0" name="maxPrice" id="maxPrice" value="@Context.Request.Query["maxPrice"]" class="form-control form-control-sm" />
+                    </div>
+
+                    <button type="submit" class="btn btn-dark btn-sm w-100 mt-2">
+                        <i class="fas fa-filter me-1"></i> Filtrer
+                    </button>
+                </form>
+            </div>
+
+
+            <!-- 🟩 Zone principale produits -->
+            <div class="col-md-9 col-lg-10">
+                <div class="container">
+                    <div class="row">
+                        @if (!Model.Any())
+                        {
+                            <div class="col-12 text-center py-5">
+                                <h3>Aucun produit trouvé 😔</h3>
+                                @if (canEdit)
+                                {
+                                    <a asp-action="Create" class="btn btn-primary mt-3">
+                                        <i class="fas fa-plus-circle me-2"></i>Ajouter un produit
+                                    </a>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var product in Model)
+                            {
+                                var photoPath = Url.Content("~/images/" + (product.Image ?? "noimage.jpg"));
+                                var promotion = product.ProductPromotions?
+    .Where(pp => pp.Promotion.IsActive
+    && pp.Promotion.StartDate <= DateTime.Now
+    && pp.Promotion.EndDate >= DateTime.Now)
+    .Select(pp => pp.Promotion)
+    .FirstOrDefault();
+
+
+                                // 🎯 Calcul prix remisé
+                                decimal finalPrice = product.Price;
+
+                                if (promotion != null)
+                                {
+                                    finalPrice = product.Price - (product.Price * promotion.DiscountPercentage / 100);
+                                }
+
+                                <div class="col-12 col-md-4 col-lg-3 mb-5">
+                                    <div class="product-item text-center border-0 shadow-sm position-relative" style="border-radius:10px;">
+
+                                        <!-- 🏷️ Badge Stock en haut à droite -->
+                                        @if (product.QteStock == 0)
+                                        {
+                                            <span class="badge bg-danger position-absolute top-0 end-0 m-2" style="z-index: 10;">
+                                                <i class="fas fa-exclamation-circle me-1"></i>Rupture de stock
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success position-absolute top-0 end-0 m-2" style="z-index: 10;">
+                                                <i class="fas fa-check-circle me-1"></i>En stock
+                                            </span>
+                                        }
+                                        @if (promotion != null)
+                                        {
+                                            <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-2" style="z-index:10; font-size:0.8rem;">
+                                                -@promotion.DiscountPercentage%
+                                            </span>
+                                        }
+
+
+                                        <a asp-controller="Product" asp-action="Details" asp-route-id="@product.ProductId" class="d-block">
+                                            <img src="@photoPath" class="img-fluid product-thumbnail" alt="@product.Name" style="height:250px;object-fit:cover;">
+                                        </a>
+
+                                        <div class="p-3">
+                                            <h3 class="product-title fw-bold">@product.Name</h3>
+                                            @if (promotion != null)
+                                            {
+                                                <!-- Prix barré -->
+                                                <span class="text-muted text-decoration-line-through">
+                                                    @product.Price.ToString("N2") TND
+                                                </span>
+
+                                                <!-- Nouveau prix -->
+                                                <strong class="product-price text-success ms-2">
+                                                    @finalPrice.ToString("N2") TND
+                                                </strong>
+                                            }
+                                            else
+                                            {
+                                                <strong class="product-price text-success">
+                                                    @product.Price.ToString("N2") TND
+                                                </strong>
+                                            }
+
+
+
+                                            <p class="text-muted mt-1">@product.Category?.CategoryName</p>
+
+                                            <!-- ⭐ Affichage de la note moyenne -->
+                                            <div class="average-rating mb-2 stars stars-display" data-product-id="@product.ProductId">
+                                                <div class="stars-display">
+                                                    <i class="far fa-star"></i>
+                                                    <i class="far fa-star"></i>
+                                                    <i class="far fa-star"></i>
+                                                    <i class="far fa-star"></i>
+                                                    <i class="far fa-star"></i>
+                                                </div>
+                                                <small class="text-muted review-count">(0 avis)</small>
+                                            </div>
+
+                                            <!-- 💬 Bouton pour laisser un avis -->
+                                            <button type="button" class="btn btn-sm btn-outline-info w-100 mb-2 leave-review"
+                                                    data-product-id="@product.ProductId" data-product-name="@product.Name">
+                                                <i class="fas fa-comment-dots me-1"></i> Laisser un avis
+                                            </button>
+
+                                            <div class="d-flex justify-content-center gap-1 mt-2">
+                                                <!-- Désactiver le bouton panier si rupture de stock -->
+                                                @if (product.QteStock == 0)
+                                                {
+                                                    <button class="btn btn-outline-dark btn-sm px-2 py-1" disabled style="font-size: 0.75rem;" title="Produit indisponible">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <a asp-controller="Panier" asp-action="AddProduct" asp-route-id="@product.ProductId"
+                                                       class="btn btn-outline-dark btn-sm px-2 py-1" style="font-size: 0.75rem;">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                    </a>
+                                                }
+
+                                                <button type="button" class="btn btn-sm btn-outline-danger add-to-wishlist px-2 py-1"
+                                                        data-id="@product.ProductId" style="font-size: 0.75rem;">
+                                                    <i class="fa fa-heart"></i>
+                                                </button>
+
+                                                <!-- 🔄 Bouton Comparateur -->
+                                                <button type="button" class="btn btn-sm btn-outline-primary add-to-compare px-2 py-1"
+                                                        data-product-id="@product.ProductId"
+                                                        data-product-name="@product.Name"
+                                                        data-product-price="@product.Price"
+                                                        data-product-image="@photoPath"
+                                                        style="font-size: 0.75rem;"
+                                                        title="Ajouter à la comparaison">
+                                                    <i class="fas fa-exchange-alt"></i>
+                                                </button>
+
+                                                @if (canEdit)
+                                                {
+                                                    <a asp-action="Edit" asp-controller="Product" asp-route-id="@product.ProductId"
+                                                       class="btn btn-outline-warning btn-sm px-2 py-1" style="font-size: 0.75rem;">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <a asp-action="Delete" asp-controller="Product" asp-route-id="@product.ProductId"
+                                                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');"
+                                                       class="btn btn-outline-danger btn-sm px-2 py-1" style="font-size: 0.75rem;">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <!-- 🟨 Pagination - PLACÉE ICI, À L'INTÉRIEUR DU CONTAINER -->
+                    @if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+                    {
+                        <nav aria-label="Pagination produits" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@(ViewBag.CurrentPage - 1)"
+                                       asp-route-categoryId="@ViewBag.CategoryId"
+                                       asp-route-minPrice="@ViewBag.MinPrice"
+                                       asp-route-maxPrice="@ViewBag.MaxPrice">Précédent</a>
+                                </li>
+
+                                @for (int i = 1; i <= (int)ViewBag.TotalPages; i++)
+                                {
+                                    <li class="page-item @(i == (int)ViewBag.CurrentPage ? "active" : "")">
+                                        <a class="page-link"
+                                           asp-action="Index"
+                                           asp-route-page="@i"
+                                           asp-route-categoryId="@ViewBag.CategoryId"
+                                           asp-route-minPrice="@ViewBag.MinPrice"
+                                           asp-route-maxPrice="@ViewBag.MaxPrice">@i</a>
+                                    </li>
+                                }
+
+                                <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@(ViewBag.CurrentPage + 1)"
+                                       asp-route-categoryId="@ViewBag.CategoryId"
+                                       asp-route-minPrice="@ViewBag.MinPrice"
+                                       asp-route-maxPrice="@ViewBag.MaxPrice">Suivant</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    }
+                </div>
+            </div>
+        
+        
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Modal pour laisser un avis -->
+    <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reviewModalLabel">
+                        <i class="fas fa-star text-warning me-2"></i>Laisser un avis
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h6 class="mb-3" id="productNameReview"></h6>
+
+                    <!-- Note par étoiles -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Votre note</label>
+                        <div class="rating-input text-center" id="modalRating">
+                            <i class="far fa-star star-modal fs-2" data-rating="1"></i>
+                            <i class="far fa-star star-modal fs-2" data-rating="2"></i>
+                            <i class="far fa-star star-modal fs-2" data-rating="3"></i>
+                            <i class="far fa-star star-modal fs-2" data-rating="4"></i>
+                            <i class="far fa-star star-modal fs-2" data-rating="5"></i>
+                        </div>
+                        <input type="hidden" id="ratingValue" value="0">
+                    </div>
+
+                    <!-- Commentaire -->
+                    <div class="mb-3">
+                        <label for="reviewComment" class="form-label fw-bold">Votre commentaire</label>
+                        <textarea class="form-control" id="reviewComment" rows="4"
+                              placeholder="Partagez votre expérience avec ce produit..."></textarea>
+                    </div>
+
+                    <!-- Nom (optionnel) -->
+                    <div class="mb-3">
+                        <label for="reviewerName" class="form-label fw-bold">Votre nom (optionnel)</label>
+                        <input type="text" class="form-control" id="reviewerName"
+                               placeholder="Anonyme">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="submitReview">
+                        <i class="fas fa-paper-plane me-2"></i>Publier l'avis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Tooltips
+            const tooltips = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltips.map(t => new bootstrap.Tooltip(t));
+
+            let currentProductId = null;
+
+            // ⭐ Gestion de la notation rapide (sur les cartes produits)
+            document.querySelectorAll('.stars').forEach(starContainer => {
+                const stars = starContainer.querySelectorAll('.star');
+                const productId = starContainer.dataset.productId;
+
+                stars.forEach(star => {
+                    star.addEventListener('mouseenter', function() {
+                        const rating = this.dataset.rating;
+                        highlightStars(stars, rating);
+                    });
+
+                    star.addEventListener('click', function() {
+                        const rating = this.dataset.rating;
+                        saveRating(productId, rating);
+                        lockStars(stars, rating);
+                    });
+                });
+
+                starContainer.addEventListener('mouseleave', function() {
+                    const savedRating = localStorage.getItem(`rating_${productId}`) || 0;
+                    highlightStars(stars, savedRating);
+                });
+
+                // Charger la note sauvegardée
+                const savedRating = localStorage.getItem(`rating_${productId}`) || 0;
+                if (savedRating > 0) {
+                    lockStars(stars, savedRating);
+                }
+            });
+
+            // 💬 Ouvrir le modal pour laisser un avis détaillé
+            document.querySelectorAll('.leave-review').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    currentProductId = this.dataset.productId;
+                    const productName = this.dataset.productName;
+
+                    document.getElementById('productNameReview').textContent = productName;
+                    document.getElementById('reviewComment').value = '';
+                    document.getElementById('reviewerName').value = '';
+                    document.getElementById('ratingValue').value = 0;
+
+                    // Réinitialiser les étoiles du modal
+                    document.querySelectorAll('.star-modal').forEach(s => {
+                        s.classList.remove('fas');
+                        s.classList.add('far');
+                    });
+
+                    const modal = new bootstrap.Modal(document.getElementById('reviewModal'));
+                    modal.show();
+                });
+            });
+
+            // ⭐ Gestion des étoiles dans le modal
+            document.querySelectorAll('.star-modal').forEach(star => {
+                star.addEventListener('mouseenter', function() {
+                    const rating = this.dataset.rating;
+                    highlightStars(document.querySelectorAll('.star-modal'), rating);
+                });
+
+                star.addEventListener('click', function() {
+                    const rating = this.dataset.rating;
+                    document.getElementById('ratingValue').value = rating;
+                    lockStars(document.querySelectorAll('.star-modal'), rating);
+                });
+            });
+
+            document.getElementById('modalRating').addEventListener('mouseleave', function() {
+                const currentRating = document.getElementById('ratingValue').value;
+                highlightStars(document.querySelectorAll('.star-modal'), currentRating);
+            });
+
+                  document.getElementById('submitReview').addEventListener('click', function() {
+            const rating = document.getElementById('ratingValue').value;
+            const comment = document.getElementById('reviewComment').value.trim();
+            const name = document.getElementById('reviewerName').value.trim() || 'Anonyme';
+
+            if (rating == 0) {
+                alert('⚠️ Veuillez donner une note avant de publier votre avis.');
+                return;
+            }
+
+            if (comment.length < 10) {
+                alert('⚠️ Votre commentaire doit contenir au moins 10 caractères.');
+                return;
+            }
+
+            const review = {
+                productId: parseInt(currentProductId),
+                rating: parseInt(rating),
+                comment: comment,
+                reviewerName: name
+            };
+
+            // Envoyer au serveur
+            fetch('/api/Review', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(review)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`✅ Merci ${name} ! Votre avis a été publié avec succès.`);
+                    bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
+
+                    // Recharger les avis si on est sur la page Details
+                    if (typeof loadReviews === 'function') {
+                        loadReviews();
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                alert('❌ Une erreur est survenue. Veuillez réessayer.');
+            });
+        });
+            // Fonctions utilitaires
+            function highlightStars(stars, rating) {
+                stars.forEach(star => {
+                    if (star.dataset.rating <= rating) {
+                        star.classList.remove('far');
+                        star.classList.add('fas');
+                        star.style.color = '#ffc107';
+                    } else {
+                        star.classList.remove('fas');
+                        star.classList.add('far');
+                        star.style.color = '#6c757d';
+                    }
+                });
+            }
+
+            function lockStars(stars, rating) {
+                highlightStars(stars, rating);
+            }
+
+            function saveRating(productId, rating) {
+                localStorage.setItem(`rating_${productId}`, rating);
+                console.log(`Note ${rating}/5 sauvegardée pour le produit ${productId}`);
+            }
+        });
+
+                // Charger les notes moyennes pour tous les produits
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllRatings();
+        });
+
+        function loadAllRatings() {
+            document.querySelectorAll('.average-rating').forEach(ratingDiv => {
+                const productId = ratingDiv.dataset.productId;
+
+                fetch(`/api/Review/product/${productId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        updateProductRating(ratingDiv, data.averageRating, data.totalReviews);
+                    })
+                    .catch(error => {
+                        console.error('Erreur chargement rating:', error);
+                    });
+            });
+        }
+
+        function updateProductRating(container, avgRating, count) {
+            const stars = container.querySelectorAll('.stars-display i');
+            const countElement = container.querySelector('.review-count');
+
+            // Mettre à jour les étoiles
+            const fullStars = Math.floor(avgRating);
+            stars.forEach((star, index) => {
+                if (index < fullStars) {
+                    star.classList.remove('far');
+                    star.classList.add('fas', 'text-warning');
+                }
+            });
+
+            // Mettre à jour le nombre d'avis
+            countElement.textContent = `(${count} avis)`;
+        }
+                // 💖 Gestion de la Wishlist
+        document.querySelectorAll('.add-to-wishlist').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const productId = this.dataset.id;
+                const heartIcon = this.querySelector('i');
+
+                fetch(`/Wishlist/Add/${productId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Animation du cœur
+                        heartIcon.classList.add('fas', 'text-danger');
+                        heartIcon.classList.remove('fa');
+
+                        // Message de confirmation
+                        alert('✅ Produit ajouté à votre wishlist !');
+                    } else {
+                        alert('❌ ' + (data.message || 'Erreur lors de l\'ajout'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('❌ Une erreur est survenue');
+                });
+            });
+        });
+    </script>
+
+    <style>
+        .star, .star-modal {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0 2px;
+        }
+
+            .star:hover, .star-modal:hover {
+                transform: scale(1.2);
+            }
+
+        .rating-section {
+            padding: 10px 0;
+            border-top: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .fas.fa-star {
+            color: #ffc107 !important;
+        }
+
+        .far.fa-star {
+            color: #6c757d;
+        }
+
+        .leave-review:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+}

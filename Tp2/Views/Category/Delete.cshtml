@@ -1,0 +1,57 @@
+﻿@model Tp2.Models.Category
+
+@{
+    ViewData["Title"] = "Supprimer la catégorie";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Titre et bouton retour -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-danger">
+            <i class="bi bi-trash3"></i> Supprimer la catégorie
+        </h1>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    <!-- Carte de confirmation -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <div class="alert alert-warning d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-4 me-2"></i>
+                <div>
+                    <strong>Attention !</strong> Vous êtes sur le point de supprimer cette catégorie.
+                    Cette action est <strong>irréversible</strong>.
+                </div>
+            </div>
+
+            <dl class="row mb-4">
+                <dt class="col-sm-3 fw-bold text-muted">
+                    <i class="bi bi-tag"></i> Nom de la catégorie :
+                </dt>
+                <dd class="col-sm-9 fs-5">
+                    @Html.DisplayFor(model => model.CategoryName)
+                </dd>
+            </dl>
+
+            <form asp-action="Delete" method="post" class="text-center">
+                <input type="hidden" asp-for="CategoryId" />
+
+                <button type="submit" class="btn btn-danger btn-lg px-4 me-3">
+                    <i class="bi bi-trash"></i> Supprimer
+                </button>
+
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="bi bi-x-circle"></i> Annuler
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,28 @@
+﻿@model Tp2.Models.Promotion
+
+@{
+    ViewData["Title"] = "Supprimer Promotion";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml"; // si tu utilises un layout admin
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<h3>Êtes-vous sûr de vouloir supprimer cette promotion ?</h3>
+<p><strong>@Model.Name</strong></p>
+
+@if (ViewBag.Products != null && ((List<Tp2.Models.Product>)ViewBag.Products).Any())
+{
+    <p>Produits liés :</p>
+    <ul>
+        @foreach (var p in (List<Tp2.Models.Product>)ViewBag.Products)
+        {
+            <li>@p.Name</li>
+        }
+    </ul>
+}
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="PromotionId" value="@Model.PromotionId" />
+    <button type="submit" class="btn btn-danger">Supprimer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

@@ -1,0 +1,126 @@
+﻿@model Tp2.Models.Order
+@{
+    ViewData["Title"] = "Commande Validée";
+    // Fonction pour formater les prix en DT
+    string FormatPrice(decimal amount) => amount.ToString("N2") + " DT";
+}
+
+<div class="container py-5 printable">
+    <div class="card shadow-sm p-4">
+
+        <!-- Récapitulatif des informations personnelles -->
+        <div class="mb-4">
+            <h2 class="h5">Informations personnelles</h2>
+            <div class="row mb-2">
+                <div class="col-sm-4 fw-bold">Nom :</div>
+                <div class="col-sm-8">@Model.CustomerName</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-sm-4 fw-bold">Email :</div>
+                <div class="col-sm-8">@Model.Email</div>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.User?.PhoneNumber))
+            {
+                <div class="row mb-2">
+                    <div class="col-sm-4 fw-bold">Téléphone :</div>
+                    <div class="col-sm-8">@Model.User.PhoneNumber</div>
+                </div>
+            }
+
+        </div>
+
+        <!-- Récapitulatif de la commande -->
+        <div class="mb-4">
+            <h2 class="h5">Récapitulatif de votre commande</h2>
+            <div class="row mb-2">
+                <div class="col-sm-4 fw-bold">Numéro de commande :</div>
+                <div class="col-sm-8">@Model.Id</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-sm-4 fw-bold">Date :</div>
+                <div class="col-sm-8">@Model.OrderDate.ToString("dd/MM/yyyy à HH:mm")</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-sm-4 fw-bold">Montant total :</div>
+                <div class="col-sm-8">@FormatPrice(Model.TotalAmount)</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-sm-4 fw-bold">Adresse de livraison :</div>
+                <div class="col-sm-8">@Model.Address</div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-sm-4 fw-bold">Méthode de paiement :</div>
+                <div class="col-sm-8">@Model.PaymentMethod</div>
+            </div>
+        </div>
+
+        <!-- Liste des articles -->
+        <div class="mb-4">
+            <h2 class="h5">Articles commandés</h2>
+            <table class="table table-bordered table-striped">
+                <thead class="table-light">
+                    <tr>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Prix unitaire</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@item.Quantity</td>
+                            <td>@FormatPrice(item.Price)</td>
+                            <td>@FormatPrice(item.Quantity * item.Price)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Bouton imprimer -->
+        <div class="text-center no-print">
+            <button class="btn btn-primary" onclick="window.print();">
+                🖨️ Imprimer la facture
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        /* Tout le reste de la page est caché */
+        body *
+
+    {
+        visibility: hidden;
+    }
+
+    /* On affiche seulement la zone printable */
+    .printable {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        visibility: visible;
+    }
+
+        .printable * {
+            visibility: visible;
+        }
+
+    /* Ne pas afficher le bouton imprimer */
+    .no-print {
+        display: none !important;
+    }
+
+    /* Ajuste largeur et marges pour impression */
+    .printable {
+        padding: 0;
+        margin: 0;
+    }
+
+    }
+</style>

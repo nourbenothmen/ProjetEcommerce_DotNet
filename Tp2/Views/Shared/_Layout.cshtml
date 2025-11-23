@@ -1,0 +1,416 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Furni</title>
+
+    <!-- Fichiers CSS du template -->
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/css/tiny-slider.css" rel="stylesheet" />
+    <link href="~/css/style.css" rel="stylesheet" />
+  
+
+    <!-- Fonts / Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/fonts/icomoon/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+
+    @* 👇 AJOUTEZ CETTE LIGNE *@
+    @await RenderSectionAsync("Styles", required: false)
+
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="custom-navbar navbar navbar-expand-md navbar-dark bg-dark" aria-label="Furni navigation bar">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">Furni<span>.</span></a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarsFurni"
+                    aria-controls="navbarsFurni"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarsFurni">
+                <ul class="custom-navbar-nav navbar-nav ms-auto mb-2 mb-md-0">
+                    <li class="nav-item active">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Accueil</a>
+                    </li>
+                    <li><a class="nav-link" asp-controller="Product" asp-action="Index">Boutique</a></li>
+                    <li><a class="nav-link" asp-controller="Apropos" asp-action="Apropos">À propos</a></li>
+                    <li><a class="nav-link" asp-controller="Services" asp-action="Services">Services</a></li>
+                    <li><a class="nav-link" asp-controller="Blog" asp-action="Blog">Blog</a></li>
+                    <li><a class="nav-link" asp-controller="Contact" asp-action="Contact">Contact</a></li>
+
+
+                    <!-- Administration Menu -->
+                    @if (SignInManager.IsSignedIn(User) && User.IsInRole("Admin"))
+                    {
+
+                        <li><a class="nav-link" asp-controller="Admin" asp-action="Dashboard">Administration</a></li>
+                        /*
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-cogs me-1"></i>
+                                Administration
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center"
+                                       asp-area=""
+                                       asp-controller="Admin" asp-action="CreateRole">
+                                        <i class="fas fa-plus-circle me-2"></i>
+                                        Créer un Rôle
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center"
+                                       asp-area=""
+                                       asp-controller="Admin" asp-action="ListRoles">
+                                        <i class="fas fa-list me-2"></i>
+                                        Liste des Rôles
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>*/
+                    }
+                </ul>
+
+                <!-- Section Utilisateur -->
+                <ul class="navbar-nav ms-3">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user-circle me-1"></i>
+                                @User.Identity.Name
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center"
+                                       asp-controller="Account" asp-action="Profile">
+                                        <i class="fas fa-user me-2"></i>
+                                        Mon Profil
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center"
+                                       asp-controller="Account" asp-action="Settings">
+                                        <i class="fas fa-cog me-2"></i>
+                                        Paramètres
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center"
+                                       asp-controller="Wishlist" asp-action="Wishlist">
+                                        <i class="fas fa-heart me-2"></i>
+                                        Wishlist
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" asp-controller="Account" asp-action="Logout" class="d-inline">
+                                        <button type="submit" class="dropdown-item d-flex align-items-center w-100">
+                                            <i class="fas fa-sign-out-alt me-2"></i>
+                                            Déconnexion
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center"
+                               asp-controller="Account" asp-action="Register">
+                                <i class="fas fa-user-plus me-1"></i>
+                                S'inscrire
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center"
+                               asp-controller="Account" asp-action="Login">
+                                <i class="fas fa-sign-in-alt me-1"></i>
+                                Connexion
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <!-- Icônes utilisateur/panier -->
+                <ul class="custom-navbar-cta navbar-nav mb-2 mb-md-0 ms-3">
+                    <li>
+                        <a class="nav-link" asp-controller="Panier" asp-action="Index">
+                            <img src="~/images/cart.svg" alt="Panier" />
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link position-relative" asp-controller="Product" asp-action="Compare" id="compareLink">
+            <i class="fas fa-exchange-alt fa-lg"></i>
+            <span class="badge bg-primary rounded-pill position-absolute top-0 start-100 translate-middle" 
+                  id="compareCount" style="display: none;">0</span>
+        </a>
+    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <main role="main">
+        @RenderBody()
+    </main>
+    @if (ViewData["HideFooter"] == null || !(bool)ViewData["HideFooter"])
+    {
+        <!-- Pied de page -->
+        <footer class="footer-section">
+            <div class="container relative">
+            <div class="sofa-img">
+                <img src="~/images/sofa.png" alt="Sofa" class="img-fluid" />
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="subscription-form">
+                        <h3 class="d-flex align-items-center">
+                            <span class="me-1">
+                                <img src="~/images/envelope-outline.svg" alt="Envelope" class="img-fluid" />
+                            </span>
+                            <span>Abonnez-vous à notre newsletter</span>
+                        </h3>
+                        <form action="#" class="row g-3">
+                            <div class="col-auto">
+                                <input type="text" class="form-control" placeholder="Entrez votre email" />
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-primary">S'abonner</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-5 mb-5">
+                <div class="col-lg-4">
+                    <div class="mb-4 footer-logo-wrap">
+                        <a href="#" class="footer-logo">Furni<span>.</span></a>
+                    </div>
+                    <p class="mb-4">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Eius eum inventore consectetur qui nihil.</p>
+                    <ul class="list-unstyled custom-social">
+                        <li><a href="#"><span class="fa fa-brands fa-facebook-f"></span></a></li>
+                        <li><a href="#"><span class="fa fa-brands fa-twitter"></span></a></li>
+                        <li><a href="#"><span class="fa fa-brands fa-instagram"></span></a></li>
+                        <li><a href="#"><span class="fa fa-brands fa-linkedin"></span></a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="row links-wrap">
+                        <div class="col-6 col-sm-6 col-md-3">
+                            <ul class="list-unstyled">
+                                <li><a href="#">À propos</a></li>
+                                <li><a href="#">Services</a></li>
+                                <li><a href="#">Blog</a></li>
+                                <li><a href="#">Contact</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="col-6 col-sm-6 col-md-3">
+                            <ul class="list-unstyled">
+                                <li><a href="#">Support</a></li>
+                                <li><a href="#">Connaissance</a></li>
+                                <li><a href="#">Confidentialité</a></li>
+                                <li><a href="#">Termes</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="col-6 col-sm-6 col-md-3">
+                            <ul class="list-unstyled">
+                                <li><a href="#">Support</a></li>
+                                <li><a href="#">Vente</a></li>
+                                <li><a href="#">FAQ</a></li>
+                                <li><a href="#">Contact</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="col-6 col-sm-6 col-md-3">
+                            <ul class="list-unstyled">
+                                <li><a href="#">Télécharger</a></li>
+                                <li><a href="#">Support</a></li>
+                                <li><a href="#">Documents</a></li>
+                                <li><a href="#">Médias</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-top copyright">
+                <div class="row pt-4">
+                    <div class="col-lg-6">
+                        <p class="mb-2 text-center text-lg-start">
+                            &copy; <script>document.write(new Date().getFullYear());</script> Furni. Tous droits réservés.
+                        </p>
+                    </div>
+                    <div class="col-lg-6 text-center text-lg-end">
+                        <ul class="list-unstyled d-inline-flex ms-auto">
+                            <li class="me-4"><a href="#">Conditions</a></li>
+                            <li><a href="#">Confidentialité</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </footer>
+    }
+    <!-- JS du template -->
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/tiny-slider.js"></script>
+    <script src="~/js/custom.js"></script>
+    <script src="~/js/Monscript.js"></script>
+
+    <!-- Scripts jQuery et Bootstrap depuis wwwroot -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @RenderSection("Scripts", required: false)
+
+    <script>
+        @if (TempData["Success"] != null)
+        {
+                <text>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Succès',
+                    text: '@Html.Raw(TempData["Success"])'
+                });
+                </text>
+        }
+        @if (TempData["Error"] != null)
+        {
+                <text>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erreur',
+                    text: '@Html.Raw(TempData["Error"])'
+                });
+                </text>
+        }
+
+                // ========== GESTION DU COMPARATEUR ==========
+        $(document).ready(function() {
+            // Charger les produits comparés depuis localStorage
+            let compareProducts = JSON.parse(localStorage.getItem('compareProducts') || '[]');
+            updateCompareCount();
+
+            // Ajouter au comparateur
+            $('.add-to-compare').on('click', function() {
+                const productId = $(this).data('product-id');
+                const productName = $(this).data('product-name');
+                const productPrice = $(this).data('product-price');
+                const productImage = $(this).data('product-image');
+
+                // Vérifier si le produit est déjà dans la comparaison
+                const exists = compareProducts.some(p => p.id === productId);
+
+                if (exists) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Déjà ajouté',
+                        text: 'Ce produit est déjà dans votre comparateur',
+                        timer: 2000
+                    });
+                    return;
+                }
+
+                // Limite à 4 produits maximum
+                if (compareProducts.length >= 4) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Limite atteinte',
+                        text: 'Vous pouvez comparer maximum 4 produits. Supprimez-en un pour en ajouter un nouveau.',
+                        confirmButtonText: 'Voir le comparateur',
+                        showCancelButton: true
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = '/Product/Compare';
+                        }
+                    });
+                    return;
+                }
+
+                // Ajouter le produit
+                compareProducts.push({
+                    id: productId,
+                    name: productName,
+                    price: productPrice,
+                    image: productImage
+                });
+
+                localStorage.setItem('compareProducts', JSON.stringify(compareProducts));
+                updateCompareCount();
+
+                // Animation du bouton
+                $(this).addClass('btn-success').removeClass('btn-outline-primary');
+                const originalIcon = $(this).html();
+                $(this).html('<i class="fas fa-check"></i>');
+
+                setTimeout(() => {
+                    $(this).removeClass('btn-success').addClass('btn-outline-primary');
+                    $(this).html(originalIcon);
+                }, 1500);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Ajouté au comparateur',
+                    text: `${productName} a été ajouté à la comparaison`,
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            });
+
+            function updateCompareCount() {
+                const count = compareProducts.length;
+                const badge = $('#compareCount');
+
+                if (count > 0) {
+                    badge.text(count).show();
+                } else {
+                    badge.hide();
+                }
+            }
+
+            // Mettre en évidence les produits déjà dans le comparateur
+            compareProducts.forEach(product => {
+                $(`.add-to-compare[data-product-id="${product.id}"]`)
+                    .addClass('btn-success')
+                    .removeClass('btn-outline-primary');
+            });
+        });
+    </script>
+
+
+
+</body>
+</html>

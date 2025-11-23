@@ -1,0 +1,218 @@
+﻿@{
+    ViewData["Title"] = "Tableau de Bord";
+
+    Layout = "_LayoutAdmin";
+}
+
+
+<div class="row">
+    <div class="col-12">
+        <h1 class="h3 mb-3"><strong>Analytiques</strong> Tableau de Bord</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-6 col-xxl-5 d-flex">
+        <div class="w-100">
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col mt-0">
+                                    <h5 class="card-title">Ventes</h5>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="stat text-primary">
+                                        <i class="align-middle fas fa-shopping-cart"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <h1 class="mt-1 mb-3">2.382</h1>
+                            <div class="mb-0">
+                                <span class="text-success">
+                                    <i class="fas fa-arrow-up"></i> 12.5%
+                                </span>
+                                <span class="text-muted">Depuis le mois dernier</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col mt-0">
+                                    <h5 class="card-title">Utilisateurs</h5>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="stat text-primary">
+                                        <i class="align-middle fas fa-users"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <h1 class="mt-1 mb-3">14.212</h1>
+                            <div class="mb-0">
+                                <span class="text-success">
+                                    <i class="fas fa-arrow-up"></i> 5.25%
+                                </span>
+                                <span class="text-muted">Depuis le mois dernier</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col mt-0">
+                                    <h5 class="card-title">Revenus</h5>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="stat text-primary">
+                                        <i class="align-middle fas fa-dollar-sign"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <h1 class="mt-1 mb-3">21.300 DT</h1>
+                            <div class="mb-0">
+                                <span class="text-success">
+                                    <i class="fas fa-arrow-up"></i> 6.65%
+                                </span>
+                                <span class="text-muted">Depuis le mois dernier</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col mt-0">
+                                    <h5 class="card-title">Commandes</h5>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="stat text-primary">
+                                        <i class="align-middle fas fa-clipboard-list"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <h1 class="mt-1 mb-3">64</h1>
+                            <div class="mb-0">
+                                <span class="text-success">
+                                    <i class="fas fa-arrow-up"></i> 2.25%
+                                </span>
+                                <span class="text-muted">Depuis le mois dernier</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6 col-xxl-7">
+        <div class="card flex-fill w-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Mouvement Récent</h5>
+            </div>
+            <div class="card-body py-3">
+                <div class="chart chart-sm">
+                    <canvas id="chartjs-dashboard-line"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-8 col-xxl-9 d-flex">
+        <div class="card flex-fill">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Dernières Commandes</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover my-0">
+                    <thead>
+                        <tr>
+                            <th>N° Commande</th>
+                            <th class="d-none d-xl-table-cell">Client</th>
+                            <th class="d-none d-xl-table-cell">Date</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#ORD-001</td>
+                            <td class="d-none d-xl-table-cell">John Doe</td>
+                            <td class="d-none d-xl-table-cell">01/12/2024</td>
+                            <td>150.00 DT</td>
+                            <td><span class="badge bg-success">Livré</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-002</td>
+                            <td class="d-none d-xl-table-cell">Jane Smith</td>
+                            <td class="d-none d-xl-table-cell">02/12/2024</td>
+                            <td>89.50 DT</td>
+                            <td><span class="badge bg-warning">En cours</span></td>
+                        </tr>
+                        <!-- Ajoutez plus de lignes selon vos données -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4 col-xxl-3 d-flex">
+        <div class="card flex-fill w-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Produits Populaires</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <img src="~/images/product1.jpg" alt="Product" class="avatar img-fluid">
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">Canapé Moderne</h6>
+                            <small class="text-muted">15 ventes</small>
+                        </div>
+                    </div>
+                    <!-- Ajoutez plus d'items -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Graphique linéaire
+            var ctx = document.getElementById("chartjs-dashboard-line").getContext("2d");
+            var gradient = ctx.createLinearGradient(0, 0, 0, 225);
+            gradient.addColorStop(0, "rgba(215, 227, 244, 1)");
+            gradient.addColorStop(1, "rgba(215, 227, 244, 0)");
+
+            new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"],
+                    datasets: [{
+                        label: "Ventes (DT)",
+                        fill: true,
+                        backgroundColor: gradient,
+                        borderColor: '#007bff',
+                        data: [2115, 1562, 1584, 1892, 1587, 1923, 2566, 2448, 2805, 3438, 2917, 3327]
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    legend: { display: false },
+                    scales: {
+                        xAxes: [{ gridLines: { color: "rgba(0,0,0,0.0)" } }],
+                        yAxes: [{ ticks: { stepSize: 1000 }, gridLines: { color: "rgba(0,0,0,0.0)" } }]
+                    }
+                }
+            });
+        });
+    </script>
+}

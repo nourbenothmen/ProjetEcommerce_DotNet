@@ -1,0 +1,81 @@
+﻿@model IEnumerable<Tp2.Models.Category>
+
+<style>
+    .category-item {
+        padding: 8px 12px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+        .category-item:hover {
+            background-color: #f1f3f5;
+        }
+
+    .subcategory-item:hover {
+        background-color: #e9ecef;
+    }
+
+    .subcategory-list {
+        margin-left: 15px;
+        border-left: 2px solid #dee2e6;
+        padding-left: 10px;
+    }
+
+    .category-icon {
+        margin-right: 8px;
+    }
+
+    .toggle-btn {
+        float: right;
+        font-size: 0.9rem;
+        opacity: 0.7;
+    }
+
+        .toggle-btn:hover {
+            opacity: 1;
+        }
+</style>
+
+<ul class="list-unstyled">
+
+    @foreach (var cat in Model)
+    {
+        var collapseId = "collapse_" + cat.CategoryId;
+        <li>
+            <div class="category-item d-flex justify-content-between align-items-center"
+                 data-bs-toggle="collapse" data-bs-target="#@collapseId">
+
+                <span>
+                    <i class="bi bi-folder category-icon"></i>
+                    @cat.CategoryName
+                </span>
+
+                <i class="bi bi-chevron-down toggle-btn"></i>
+            </div>
+
+            @if (cat.SubCategories != null && cat.SubCategories.Any())
+            {
+                <ul class="list-unstyled collapse subcategory-list" id="@collapseId">
+                    @foreach (var sub in cat.SubCategories)
+                    {
+                        <li class="subcategory-item p-2 ps-3 rounded">
+                            <a asp-controller="Product" asp-action="Index"
+                               asp-route-categoryId="@sub.CategoryId"
+                               class="text-decoration-none text-dark d-block">
+                                <i class="bi bi-chevron-right me-1"></i>
+                                @sub.CategoryName
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="text-muted small ps-4">
+                    <i class="bi bi-dash-circle"></i> Pas de sous-catégories
+                </div>
+            }
+        </li>
+    }
+</ul>

@@ -1,0 +1,60 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+
+.card-img-top {
+    width: 100%;
+    height: 200px; /* Vous pouvez ajuster la hauteur selon votre préférence */
+    object-fit: contain; /* Coupe et ajuste l'image pour éviter la distorsion */
+    border-radius: 5px; /* Coins arrondis pour un meilleur rendu */
+}
+
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.range-slider {
+    position: relative;
+    height: 40px;
+}
+
+    .range-slider input[type="range"] {
+        position: absolute;
+        width: 100%;
+        pointer-events: none;
+        -webkit-appearance: none;
+        background: transparent;
+    }
+
+        .range-slider input[type="range"]::-webkit-slider-thumb {
+            pointer-events: all;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: black;
+            cursor: pointer;
+        }
+
+        .range-slider input[type="range"]::-webkit-slider-runnable-track {
+            height: 4px;
+            background: #ddd;
+            border-radius: 5px;
+        }
+

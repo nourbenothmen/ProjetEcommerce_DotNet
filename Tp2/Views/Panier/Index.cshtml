@@ -1,0 +1,134 @@
+﻿@{
+    ViewData["Title"] = "Mon panier";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Start Hero Section -->
+<div class="hero">
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col-lg-5">
+                <div class="intro-excerpt">
+                    <h1>Mon Panier</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Hero Section -->
+<!-- Start Cart Section -->
+<div class="untree_co-section before-footer-section">
+    <div class="container">
+        @if (ViewBag.Liste != null && ViewBag.Liste.Count > 0)
+        {
+            <div class="row mb-5">
+                <form class="col-md-12" method="post">
+                    <div class="site-blocks-table">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="product-thumbnail">Image</th>
+                                    <th class="product-name">Produit</th>
+                                    <th class="product-price">Prix</th>
+                                    <th class="product-quantity">Quantité</th>
+                                    <th class="product-total">Total</th>
+                                    <th class="product-remove">Supprimer</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in ViewBag.Liste)
+                                {
+                                    <tr id="row-@item.Prod.ProductId">
+                                        <td class="product-thumbnail">
+                                            <img src="~/images/@item.Prod.Image" alt="Produit" class="img-fluid" style="width:120px; height:auto;">
+                                        </td>
+                                        <td class="product-name">
+                                            <h2 class="h5 text-black">@item.Prod.Name</h2>
+                                            <small class="text-muted">@item.Prod.Category.CategoryName</small>
+                                        </td>
+                                        <td>@item.Prod.Price DT</td>
+                                        <td>
+                                            <div class="input-group mb-3 d-flex align-items-center quantity-container" style="max-width: 120px;">
+                                                <div class="input-group-prepend">
+                                                    <button class="btn btn-outline-black decrease MinProducts" data-id="@item.Prod.ProductId" type="button">&minus;</button>
+                                                </div>
+                                                <input type="text" class="form-control text-center quantity-amount"
+                                                       value="@item.quantite" id="quantite_@item.Prod.ProductId" readonly />
+                                                <div class="input-group-append">
+                                                    <button class="btn btn-outline-black increase PlusProducts" data-id="@item.Prod.ProductId" type="button">&plus;</button>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span id="total_@item.Prod.ProductId">@item.TotalPrice DT</span></td>
+                                        <td><a href="#" class="btn btn-black btn-sm RemoveLink" data-id="@item.Prod.ProductId">X</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="row mb-5">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <button type="button" class="btn btn-black btn-sm btn-block">Mettre à jour le panier</button>
+                        </div>
+                        <div class="col-md-6">
+                            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-black btn-sm btn-block">Continuer mes achats</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 pl-5">
+                    <div class="row justify-content-end">
+                        <div class="col-md-7">
+                            <div class="row">
+                                <div class="col-md-12 text-right border-bottom mb-5">
+                                    <h3 class="text-black h4 text-uppercase">Totaux du panier</h3>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <span class="text-black">Sous-total</span>
+                                </div>
+                                <div class="col-md-6 text-right">
+                                    <strong class="text-black">@ViewBag.total DT</strong>
+                                </div>
+                            </div>
+                            <div class="row mb-5">
+                                <div class="col-md-6">
+                                    <span class="text-black">Total</span>
+                                </div>
+                                <div class="col-md-6 text-right">
+                                    <strong class="text-black">@ViewBag.total DT</strong>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <a asp-controller="Panier" asp-action="Checkout" class="btn btn-black btn-lg py-3 btn-block">Procéder au paiement</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="text-center mt-5">
+                <img src="~/images/panier_vide.png" alt="Panier vide" style="width:200px;height:auto;" />
+                <h3 class="mt-3 text-muted">Votre panier est vide !</h3>
+                <p class="text-muted">Découvrez nos produits et faites-vous plaisir 😊</p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-primary mt-3">Voir les produits</a>
+            </div>
+        }
+    </div>
+</div>
+<!-- End Cart Section -->
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/js/Monscript.js" type="text/javascript"></script>
+}

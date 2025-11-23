@@ -1,0 +1,78 @@
+﻿<div class="container mt-5">
+    <h2 class="mb-4 text-center">💳 Paiement sécurisé</h2>
+
+    <div class="card shadow-lg p-4">
+
+        <!-- Formulaire principal pour l'adresse -->
+        <form asp-action="Checkout" method="post" class="mb-3">
+            @Html.AntiForgeryToken()
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+            }
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+            }
+
+            <div class="mb-3">
+                <label for="Address" class="form-label">Adresse de livraison</label>
+                <input type="text" class="form-control" id="Address" name="Address" value="@Model.Address" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Montant total :</label>
+                <div class="fw-bold fs-4 text-primary">@Model.TotalAmount DT</div>
+                <input type="hidden" name="TotalAmount" value="@Model.TotalAmount" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Mode de paiement</label>
+                <select class="form-select" id="PaymentMethod" name="PaymentMethod" required>
+                    <option value="">-- Sélectionnez un mode de paiement --</option>
+                    <option value="stripe">Stripe</option>
+                    <option value="cash">Paiement à la livraison</option>
+                </select>
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-success btn-lg w-100">
+                    🛒 Payer à la livraison
+                </button>
+            </div>
+        </form>
+
+        <!-- ✅ Formulaire séparé pour Stripe -->
+        <form asp-action="CreateCheckoutSession" method="post">
+            <input type="hidden" name="totalAmount" value="@Model.TotalAmount" />
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+                💳 Payer avec Stripe
+            </button>
+        </form>
+
+    </div>
+
+    <h3 class="mt-5">🛍️ Votre panier</h3>
+    <table class="table table-bordered mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Produit</th>
+                <th>Quantité</th>
+                <th>Prix Unitaire (DT)</th>
+                <th>Total Ligne (DT)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.CartItems)
+            {
+                <tr>
+                    <td>@item.ProductName</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.Price</td>
+                    <td>@(item.Price* item.Quantity)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

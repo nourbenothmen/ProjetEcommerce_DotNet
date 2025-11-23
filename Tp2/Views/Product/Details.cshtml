@@ -1,0 +1,243 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+@model Tp2.Models.Product
+
+@{
+    ViewData["Title"] = "Détails du Produit";
+    ViewData["HideFooter"] = true;
+    var user = await UserManager.GetUserAsync(User);
+    var isAdmin = user != null && await UserManager.IsInRoleAsync(user, "Admin");
+    var isManager = user != null && await UserManager.IsInRoleAsync(user, "Manager");
+    var canEdit = isAdmin || isManager;
+
+    var photoPath = Url.Content("~/images/" + (Model.Image ?? "noimage.jpg"));
+}
+
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-light p-2 rounded shadow-sm">
+            <li class="breadcrumb-item">
+                <a asp-action="Index" class="text-decoration-none text-primary">
+                    <i class="fas fa-box me-1"></i>Produits
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Détails</li>
+        </ol>
+    </nav>
+
+    <!-- Product Details Card -->
+    <div class="card border-0 shadow-lg rounded-3 overflow-hidden">
+        <div class="row g-0">
+            <!-- Image Section -->
+            <div class="col-md-4 bg-light d-flex align-items-center justify-content-center p-3">
+                <img src="@photoPath"
+                     alt="@Model.Name"
+                     class="img-fluid rounded-3 shadow-sm product-image"
+                     style="max-height: 320px; object-fit: cover;"
+                     onerror="this.src='/images/noimage.jpg'" />
+            </div>
+
+            <!-- Product Info Section -->
+            <div class="col-md-8 p-4">
+                <div class="card-body">
+                    <h3 class="card-title fw-bold mb-3 text-primary">@Model.Name</h3>
+                    <hr />
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-tag text-success me-2"></i>Prix :</span>
+                            <strong class="text-success fs-5">@Model.Price.ToString("N2") TND</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-boxes text-info me-2"></i>Quantité :</span>
+                            <span>
+                                @if (canEdit)
+                                {
+                                <strong>@Model.QteStock</strong>
+                                }
+                                @if (Model.QteStock == 0)
+                                {
+                                    <span class="badge bg-danger ms-2">Rupture de stock</span>
+                                }
+                                else if (Model.QteStock < 10)
+                                {
+                                    <span class="badge bg-warning text-dark ms-2">Stock faible</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success ms-2">En stock</span>
+                                }
+                            </span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-folder text-primary me-2"></i>Catégorie :</span>
+                            <span class="badge bg-primary">@Model.Category?.CategoryName</span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-barcode text-secondary me-2"></i>Référence :</span>
+                            <span class="text-muted">#@Model.ProductId</span>
+                        </li>
+                    </ul>
+
+                    <!-- Note moyenne -->
+                    <div id="productRating" class="mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="stars-large me-2">
+                                <i class="far fa-star fs-4"></i>
+                                <i class="far fa-star fs-4"></i>
+                                <i class="far fa-star fs-4"></i>
+                                <i class="far fa-star fs-4"></i>
+                                <i class="far fa-star fs-4"></i>
+                            </div>
+                            <span class="fs-5"><span id="avgRating">0</span>/5</span>
+                            <span class="text-muted ms-2">(<span id="reviewCount">0</span> avis)</span>
+                        </div>
+                    </div>
+                    <!-- Section des avis -->
+                    <div class="row mt-5">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-primary text-white">
+                                    <h4><i class="fas fa-comments me-2"></i>Avis des clients</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div id="reviewsList">
+                                        <p class="text-center text-muted">Chargement des avis...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                 
+                        <!-- Buttons -->
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Retour
+                            </a>
+                        @if (canEdit)
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-warning text-white">
+                                <i class="fas fa-edit me-1"></i>Modifier
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.ProductId"
+                            onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');"
+                            class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i>Supprimer
+                            </a>
+                        }
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/style.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/tiny-slider.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+}
+
+@section Scripts {
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js"></script>
+    <script src="~/js/custom.js"></script>
+
+    <script>
+        const productId = @Model.ProductId;
+
+        // Charger les avis au chargement de la page
+        document.addEventListener('DOMContentLoaded', () => {
+            loadReviews();
+        });
+
+        function loadReviews() {
+            fetch(`/api/Review/product/${productId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Données reçues:', data); // Debug
+                    displayReviews(data.reviews);
+                    updateRatingDisplay(data.averageRating, data.totalReviews);
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    document.getElementById('reviewsList').innerHTML =
+                        '<p class="text-danger">Impossible de charger les avis. Erreur: ' + error.message + '</p>';
+                });
+        }
+
+        function displayReviews(reviews) {
+            const container = document.getElementById('reviewsList');
+
+            if (!reviews || reviews.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted">Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>';
+                return;
+            }
+
+            let html = '';
+            reviews.forEach(review => {
+                const date = new Date(review.createdAt).toLocaleDateString('fr-FR');
+                const stars = generateStars(review.rating);
+
+                html += `
+                    <div class="review-item border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong class="text-dark">${review.reviewerName}</strong>
+                                <div class="stars-small mt-1">${stars}</div>
+                            </div>
+                            <small class="text-muted">${date}</small>
+                        </div>
+                        <p class="mt-2 mb-0">${review.comment}</p>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function generateStars(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += i <= rating
+                    ? '<i class="fas fa-star text-warning"></i>'
+                    : '<i class="far fa-star text-muted"></i>';
+            }
+            return stars;
+        }
+
+        function updateRatingDisplay(avgRating, count) {
+            document.getElementById('avgRating').textContent = avgRating.toFixed(1);
+            document.getElementById('reviewCount').textContent = count;
+
+            // Mettre à jour les étoiles
+            const stars = document.querySelectorAll('.stars-large i');
+            const fullStars = Math.floor(avgRating);
+            const hasHalfStar = avgRating % 1 >= 0.5;
+
+            stars.forEach((star, index) => {
+                star.classList.remove('fas', 'far', 'fa-star-half-alt', 'text-warning');
+
+                if (index < fullStars) {
+                    star.classList.add('fas', 'fa-star', 'text-warning');
+                } else if (index === fullStars && hasHalfStar) {
+                    star.classList.add('fas', 'fa-star-half-alt', 'text-warning');
+                } else {
+                    star.classList.add('far', 'fa-star', 'text-muted');
+                }
+            });
+        }
+    </script>
+}

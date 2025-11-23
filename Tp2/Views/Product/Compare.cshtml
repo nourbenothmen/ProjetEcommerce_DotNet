@@ -1,0 +1,107 @@
+﻿@{
+    ViewData["Title"] = "Comparateur de Produits";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["HideFooter"] = true;
+
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4"><i class="fas fa-exchange-alt me-2"></i>Comparateur de Produits</h2>
+
+    <div id="compareContainer">
+        <!-- Si aucun produit -->
+        <div id="emptyMessage" class="alert alert-info">
+            Vous n'avez ajouté aucun produit au comparateur.
+        </div>
+
+        <!-- Tableau comparatif -->
+        <div class="table-responsive d-none" id="compareTableWrapper">
+            <table class="table table-bordered align-middle text-center">
+                <thead class="table-light">
+                    <tr>
+                        <th>Image</th>
+                        <th>Nom</th>
+                        <th>Prix (TND)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="compareTableBody">
+                    <!-- Rempli par JS -->
+                </tbody>
+            </table>
+            <div class="text-end">
+                <button id="clearCompare" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i>Vider le comparateur
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            function loadCompareProducts() {
+                let products = JSON.parse(localStorage.getItem('compareProducts') || '[]');
+
+                const tableWrapper = $('#compareTableWrapper');
+                const tableBody = $('#compareTableBody');
+                const emptyMessage = $('#emptyMessage');
+
+                if (products.length === 0) {
+                    tableWrapper.addClass('d-none');
+                    emptyMessage.show();
+                } else {
+                    tableWrapper.removeClass('d-none');
+                    emptyMessage.hide();
+                    tableBody.empty();
+
+                    products.forEach(product => {
+                        const row = `<tr data-id="${product.id}">
+                                        <td><img src="${product.image}" alt="${product.name}" class="img-thumbnail" style="max-height:100px;"></td>
+                                        <td>${product.name}</td>
+                                        <td>TND ${parseFloat(product.price).toFixed(2)}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-danger remove-product">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                     </tr>`;
+                        tableBody.append(row);
+                    });
+                }
+            }
+
+            // Supprimer un produit
+            $(document).on('click', '.remove-product', function () {
+                const id = $(this).closest('tr').data('id');
+                let products = JSON.parse(localStorage.getItem('compareProducts') || '[]');
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem('compareProducts', JSON.stringify(products));
+                loadCompareProducts();
+                updateCompareCount();
+            });
+
+            // Vider le comparateur
+            $('#clearCompare').on('click', function () {
+                if (confirm('Êtes-vous sûr de vouloir vider le comparateur ?')) {
+                    localStorage.removeItem('compareProducts');
+                    loadCompareProducts();
+                    updateCompareCount();
+                }
+            });
+
+            // Mettre à jour le badge dans le menu
+            function updateCompareCount() {
+                const count = JSON.parse(localStorage.getItem('compareProducts') || '[]').length;
+                const badge = $('#compareCount');
+                if (count > 0) badge.text(count).show();
+                else badge.hide();
+            }
+
+            // Chargement initial
+            loadCompareProducts();
+            updateCompareCount();
+        });
+    </script>
+}
